@@ -1,3 +1,21 @@
+# Python
 .venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# Builds and logs
+build/
+dist/
+*.log
+
+# Local settings and secrets (the app keeps its own data in %LOCALAPPDATA%, never here)
+.env
+.env.*
+state.json
+
+# Editors and Windows
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
