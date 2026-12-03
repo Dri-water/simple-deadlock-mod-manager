@@ -1,0 +1,7 @@
+# The only third-party dependency: Pillow, used to show preview images (JPEG/WebP).
+# Pinned to one version and to the exact wheel hashes for Windows x64, Python 3.12-3.14.
+# Install with:  pip install --require-hashes --only-binary=:all: -r requirements.txt
+pillow==13.0.0 \
+    --hash=sha256:ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b \
+    --hash=sha256:9dda0788a9932776a75d8bcc020076edc308ce2508b51f6739a45e3158b3fc42 \
+    --hash=sha256:f7cbb7a64e7ec664775195e4f81923bc8a93d9451b963f844e59118f63147a7a
