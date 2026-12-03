@@ -57,7 +57,7 @@
 **You need:** Windows 10/11 and [Python](https://www.python.org/downloads/) 3.12, 3.13 or 3.14 (64-bit).
 
 ```powershell
-git clone https://github.com/<you>/simple-deadlock-mod-manager.git
+git clone https://github.com/Dri-water/simple-deadlock-mod-manager.git
 cd simple-deadlock-mod-manager
 .\run.bat
 ```
