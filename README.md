@@ -12,7 +12,7 @@
 
 <p align="center">
   A small desktop app for installing, switching and repairing <b>Deadlock</b> skin mods.<br>
-  Two Python files you can read in one sitting. No accounts, no tracking, no auto-updates.
+  A few small Python files you can read in one sitting. No accounts, no tracking, no auto-updates.
 </p>
 
 ---
@@ -21,7 +21,7 @@
 
 **This project exists to be simple and easy to audit.** Mod managers run on your machine, write into your game folder and download files from the internet, so you should be able to check exactly what one does. Every decision in this repo follows from that:
 
-- **Small enough to read.** All the logic is in [`core.py`](core.py). The window is in [`app.py`](app.py) and only calls into `core.py`.
+- **Small enough to read.** All the logic is in [`core.py`](core.py). The window ([`app.py`](app.py)) and the command line ([`cli.py`](cli.py)) only call into `core.py`.
 - **One dependency.** Pillow, for showing preview images. It's pinned to one version and checked against exact wheel hashes. Everything else is Python's standard library.
 - **One kind of network call.** HTTPS to GameBanana only, and only when you add a mod. Redirects to any other host are blocked. No analytics, no accounts, no update checks.
 - **Nothing is deleted.** Removing a mod moves its files to a backup folder. The app only takes files out of your `addons` folder that it put there itself, which it checks with SHA-256.
@@ -50,6 +50,7 @@
 | **Pak slots handled for you** | Mods keep their intended `pakNN` number when it's free, and get the next free one when two mods clash. |
 | **Camera fix** | Deadlock's Violet update (October 2026) changed how hero camera attachments work, which broke many skins. *Fix camera* rewrites only those attachments with the game's own values, using vpkmerge. |
 | **Mod loading switch** | Shows a banner when a Deadlock update resets `gameinfo.gi`, and turns mod loading back on (with a backup) in one click. |
+| **Command line for scripts and AI agents** | Everything the window does, as `cli.py` commands with `--json` output. See [Using it with AI agents](#using-it-with-ai-agents). |
 | **Track existing files** | Already have mods in `addons`? The app can start tracking them without moving anything. |
 
 ## Getting started
@@ -76,6 +77,20 @@ powershell -ExecutionPolicy Bypass -File tools\build_vpkmerge.ps1
 
 The script clones vpkmerge at tag `v0.22.1`, refuses to build unless the commit is exactly `34ae913…`, builds it with `cargo build --locked`, and copies the result into the app's data folder. Nothing prebuilt is downloaded.
 
+## Using it with AI agents
+
+Coding agents like Claude Code or Codex can add and repair mods for you through [`cli.py`](cli.py), which runs the same code as the window. [`AGENTS.md`](AGENTS.md) tells them how. Ask in plain words, for example *"install https://gamebanana.com/mods/578524, the red one"* or *"my Haze camera is broken since the update, fix it"*.
+
+```powershell
+.venv\Scripts\python cli.py list
+.venv\Scripts\python cli.py lookup https://gamebanana.com/mods/587643
+.venv\Scripts\python cli.py add https://gamebanana.com/mods/587643 --file 4
+.venv\Scripts\python cli.py check-camera --all
+.venv\Scripts\python cli.py fix-camera --all
+```
+
+An agent gets no extra power this way. The same checks apply: GameBanana only, clean virus scan, matching size and MD5, nothing changes while the game runs, and nothing is deleted. There's no MCP server on purpose, because it would need another dependency, and agents can already run commands.
+
 ## How it works
 
 ```
@@ -98,7 +113,8 @@ Turning a mod **on** copies its `.vpk` files from `store` into `Deadlock\game\ci
 |---|---:|---|
 | [`core.py`](core.py) | ~640 | Everything: GameBanana lookups and downloads, archive checks, installing, pak slots, `gameinfo.gi`, camera fix. The rules it keeps are listed at the top. |
 | [`app.py`](app.py) | ~640 | The Tkinter window and dialogs. No file or network code of its own. |
-| [`tests/test_core.py`](tests/test_core.py) | ~190 | Tests against a fake Deadlock folder: path traversal, fake VPKs, slot clashes, refusing to touch foreign files, and more. |
+| [`cli.py`](cli.py) | ~230 | The command line. Like `app.py`, it only calls into `core.py`. |
+| [`tests/`](tests) | ~290 | Tests against a fake Deadlock folder: path traversal, fake VPKs, slot clashes, refusing to touch foreign files, and more. |
 | [`tools/build_vpkmerge.ps1`](tools/build_vpkmerge.ps1) | ~60 | Builds vpkmerge from source at a pinned commit. |
 | [`run.bat`](run.bat), [`requirements.txt`](requirements.txt) | ~25 | Launcher and the one hash-pinned dependency. |
 | [`tools/make_assets.py`](tools/make_assets.py), [`tools/screenshots.py`](tools/screenshots.py) | ~140 | Draws the icon and banner, and captures the README screenshots. Not used by the app. |
